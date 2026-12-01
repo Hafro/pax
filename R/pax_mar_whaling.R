@@ -416,7 +416,13 @@ foreign_nass <- function(path) {
     rbind,
     lapply(path, function(p) {
       out <- utils::read.csv(p, stringsAsFactors = FALSE, na.strings = c("", "NA"))
-      out[, colnames(out) != "X", drop = FALSE]
+      out <- out[, colnames(out) != "X", drop = FALSE]
+      # DuckDB column names are case-insensitive: of names differing only by
+      # case (effort_new.csv has LegID, all NA, and LegId), the earlier ones
+      # get the suffix "_dup"
+      dup <- duplicated(tolower(colnames(out)), fromLast = TRUE)
+      colnames(out)[dup] <- paste0(colnames(out)[dup], "_dup")
+      out
     })
   )
 }
