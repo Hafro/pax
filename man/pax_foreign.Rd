@@ -44,6 +44,13 @@ table \code{faroese_logbooks} with columns \code{file}, \code{date}
 degrees, west negative), \code{logbook_type} (\code{"LongLine"},
 \code{"Trawl"}, ...) and \code{catch} (kg). Needs the readxl package for
 the \code{.xlsx} files}
+\item{\code{"nass_sightings"}, \code{"nass_effort"}}{sightings and effort
+of a North Atlantic Sightings Survey for distance sampling (CSV, as
+prepared for the NAMMCO abundance working group, e.g.
+\code{sightings_AEWG_minke.csv} and \code{effort_new.csv}); pax tables of
+the same names with the columns of the files (without the row-name
+column \code{X}). They hold other countries' survey data: keep the
+pax database at MFRI}
 }}
 }
 \value{
