@@ -161,6 +161,12 @@ landing (vessel, landing date, AGF stock), from
 (\code{afli.grasl_sokn} with the season table \code{afli.grasl_stofn})
 from \code{logbook_year_start}, without comments,
 \code{\link[=pax_mar_logbook_lumpfish]{pax_mar_logbook_lumpfish()}}}
+\item{\code{"whale"}, \code{"whale_age"}, \code{"whale_ovary"},
+\code{"whale_blubber"}, \code{"whale_morphometrics"},
+\code{"whale_organ_weight"}, \code{"whale_stomach"}, \code{"whale_prey"}}{the
+whale records and biological samples of \code{species} (MFRI numbers,
+e.g. 1001 fin whale, 1009 minke whale) from the HVALIR schema, all
+years from \code{landings_year_start}, see \link{pax_mar_whaling}}
 }
 The survey tables (\code{station_env} to \code{survey_catch}) cover the
 \code{sampling_type} and years of the station table, all trips}

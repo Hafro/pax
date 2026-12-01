@@ -37,6 +37,7 @@ reference:
       - pax_mar_extra
       - pax_mar_survey
       - pax_mar_annotation
+      - pax_mar_whaling
       - pax_quotatransfer
   - title: Foreign data
     desc: Greenland, Faroese and German data, read when the database is built.

@@ -125,6 +125,12 @@
 #'       (``afli.grasl_sokn`` with the season table ``afli.grasl_stofn``)
 #'       from ``logbook_year_start``, without comments,
 #'       [pax_mar_logbook_lumpfish()]}
+#'     \item{``"whale"``, ``"whale_age"``, ``"whale_ovary"``,
+#'       ``"whale_blubber"``, ``"whale_morphometrics"``,
+#'       ``"whale_organ_weight"``, ``"whale_stomach"``, ``"whale_prey"``}{the
+#'       whale records and biological samples of ``species`` (MFRI numbers,
+#'       e.g. 1001 fin whale, 1009 minke whale) from the HVALIR schema, all
+#'       years from ``landings_year_start``, see [pax_mar_whaling]}
 #'   }
 #'   The survey tables (``station_env`` to ``survey_catch``) cover the
 #'   ``sampling_type`` and years of the station table, all trips
@@ -463,6 +469,25 @@ pax_from_mar <- function(
       name = "logbook_lumpfish"
     )
   }
+  # Whale tables: called by name, decorate_mar() looks for pax_mar_* in the
+  # call stack
+  ws <- species
+  wy0 <- landings_year_start
+  wy1 <- year_end
+  for (t in intersect(pax_whale_tables(), extra_tables)) {
+    out <- switch(
+      t,
+      whale = pax_mar_whale(mar, ws, wy0, wy1),
+      whale_age = pax_mar_whale_age(mar, ws, wy0, wy1),
+      whale_ovary = pax_mar_whale_ovary(mar, ws, wy0, wy1),
+      whale_blubber = pax_mar_whale_blubber(mar, ws, wy0, wy1),
+      whale_morphometrics = pax_mar_whale_morphometrics(mar, ws, wy0, wy1),
+      whale_organ_weight = pax_mar_whale_organ_weight(mar, ws, wy0, wy1),
+      whale_stomach = pax_mar_whale_stomach(mar, ws, wy0, wy1),
+      whale_prey = pax_mar_whale_prey(mar, ws, wy0, wy1)
+    )
+    pax_import(pcon, out, name = t)
+  }
   if ("logbook_old" %in% extra_tables) {
     pax_import(
       pcon,
@@ -556,6 +581,21 @@ pax_from_mar_extra_tables <- function() {
     "landings_port",
     "logbook_adb",
     "landings_landing",
-    "logbook_lumpfish"
+    "logbook_lumpfish",
+    pax_whale_tables()
+  )
+}
+
+# The whale tables of pax_from_mar(extra_tables = ) and their readers
+pax_whale_tables <- function() {
+  c(
+    "whale",
+    "whale_age",
+    "whale_ovary",
+    "whale_blubber",
+    "whale_morphometrics",
+    "whale_organ_weight",
+    "whale_stomach",
+    "whale_prey"
   )
 }
