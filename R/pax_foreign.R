@@ -90,7 +90,7 @@ pax_mar_foreign <- function(mar, table, schema = "ops$will") {
 #'   [pax_foreign_file()] reads}
 #' @rdname pax_foreign
 pax_foreign_file_types <- function() {
-  c("greenland_logbooks", "greenland_catch", "faroese_logbooks")
+  c("greenland_logbooks", "greenland_catch", "faroese_logbooks", "nass_sightings", "nass_effort")
 }
 
 #' @param path Path(s) of the file(s)
@@ -115,6 +115,13 @@ pax_foreign_file_types <- function() {
 #'       degrees, west negative), ``logbook_type`` (``"LongLine"``,
 #'       ``"Trawl"``, ...) and ``catch`` (kg). Needs the readxl package for
 #'       the ``.xlsx`` files}
+#'     \item{``"nass_sightings"``, ``"nass_effort"``}{sightings and effort
+#'       of a North Atlantic Sightings Survey for distance sampling (CSV, as
+#'       prepared for the NAMMCO abundance working group, e.g.
+#'       ``sightings_AEWG_minke.csv`` and ``effort_new.csv``); pax tables of
+#'       the same names with the columns of the files (without the row-name
+#'       column ``X``). They hold other countries' survey data: keep the
+#'       pax database at MFRI}
 #'   }
 #' @return \subsection{pax_foreign_file}{A data.frame decorated with the pax
 #'   table name}
@@ -129,7 +136,9 @@ pax_foreign_file <- function(path, type) {
     type,
     greenland_logbooks = foreign_greenland_logbooks(path),
     greenland_catch = foreign_greenland_catch(path),
-    faroese_logbooks = foreign_faroese_logbooks(path)
+    faroese_logbooks = foreign_faroese_logbooks(path),
+    nass_sightings = foreign_nass(path),
+    nass_effort = foreign_nass(path)
   )
   pax_decorate(
     out,
