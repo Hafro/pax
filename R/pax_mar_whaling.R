@@ -305,7 +305,7 @@ pax_mar_whale_stomach <- function(mar, species, year_start = NULL, year_end = NU
     out
   }
   m <- function(key, table) table$heiti[match(key, table$id)]
-  prey <- whale_prey_species(mar)
+  prey_sp <- whale_prey_species(mar)
   fraction <- whale_num(raw$hlutasyni)
   fraction[is.na(fraction) | fraction == 0] <- 1
   out <- tibble::tibble(
@@ -316,8 +316,8 @@ pax_mar_whale_stomach <- function(mar, species, year_start = NULL, year_end = NU
     digestion = m(raw$meltingarstig_id, lookup("meltingarstig")),
     volume = whale_num(raw$heildarrummal),
     weight = whale_num(raw$heildarvigt) / fraction,
-    main_prey = prey$species[match(raw$helsta_faeda_id, prey$id)],
-    main_prey_name = prey$name[match(raw$helsta_faeda_id, prey$id)]
+    main_prey = prey_sp$species[match(raw$helsta_faeda_id, prey_sp$id)],
+    main_prey_name = prey_sp$name[match(raw$helsta_faeda_id, prey_sp$id)]
   )
   decorate_mar(out)
 }
@@ -348,7 +348,7 @@ pax_mar_whale_prey <- function(mar, species, year_start = NULL, year_end = NULL)
     out
   }
   m <- function(key, table) table$heiti[match(key, table$id)]
-  prey <- whale_prey_species(mar)
+  prey_sp <- whale_prey_species(mar)
   unit <- m(raw$maelieining_id, lookup("maelieining_magn_synis"))
   amount <- whale_num(raw$magn)
   amount[unit %in% "gr"] <- amount[unit %in% "gr"] / 1000
@@ -357,9 +357,9 @@ pax_mar_whale_prey <- function(mar, species, year_start = NULL, year_end = NULL)
   fraction[is.na(fraction) | fraction == 0] <- 1
   out <- tibble::tibble(
     stomach_id = whale_num(raw$stomach_id),
-    prey = prey$species[match(raw$faedutegund_id, prey$id)],
-    prey_name = prey$name[match(raw$faedutegund_id, prey$id)],
-    prey_latin = prey$latin[match(raw$faedutegund_id, prey$id)],
+    prey = prey_sp$species[match(raw$faedutegund_id, prey_sp$id)],
+    prey_name = prey_sp$name[match(raw$faedutegund_id, prey_sp$id)],
+    prey_latin = prey_sp$latin[match(raw$faedutegund_id, prey_sp$id)],
     digestion = m(raw$meltingarstig_id, lookup("meltingarstig")),
     amount = amount,
     unit = unit,
