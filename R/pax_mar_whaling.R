@@ -45,10 +45,12 @@ whale_num <- function(x) suppressWarnings(as.numeric(x))
 #'   ``"hrefna_03-07 A,B,C,D"`` scientific, ``"meðafli-*"`` bycatch,
 #'   ``"hvalreki*"`` strandings, ...), ``date`` (catch), ``date_dissection``,
 #'   ``year`` and ``month`` (of the catch, else the dissection), ``lat``,
-#'   ``lon`` (decimal degrees), ``length`` (m), ``weight`` (t), ``sex`` (1
+#'   ``lon`` (decimal degrees), ``length`` (cm), ``weight`` (t), ``sex`` (1
 #'   male, 2 female, 0 unknown), ``maturity_code`` and ``maturity`` (field
 #'   maturity, ``feltkynthroski``), ``gonad_maturity`` (the most advanced
-#'   stage of the ovaries or testes), ``fetus`` (``TRUE`` for a foetus),
+#'   stage of the ovaries or testes), ``fetus`` (``TRUE`` for a foetus, by
+#'   the maturity stage; ``mother_id`` is not reliable, adult pregnant
+#'   females of 2009-2015 have one),
 #'   ``has_fetus`` (a female with a foetus recorded), ``age`` and ``age_sd``
 #'   (the age in the whale record), ``processing``}
 #' @rdname pax_mar_whaling
@@ -73,7 +75,9 @@ pax_mar_whale <- function(mar, species, year_start = NULL, year_end = NULL) {
   felt <- code("feltkynthroski", c("id", "heiti", "kyn", "kodi"))
   sofnun <- code("sofnun", c("id", "heiti"))
   urvinnsla <- code("urvinnsla", c("id", "urvinnsla"))
-  mothers <- unique(whales$modir_id[!is.na(whales$modir_id)])
+  # Mothers: the modir_id of the foetuses
+  is_fetus <- grepl("fetus", felt$heiti[match(whales$feltkynthroski_id, felt$id)], ignore.case = TRUE)
+  mothers <- unique(whales$modir_id[is_fetus & !is.na(whales$modir_id)])
   gonad <- pax_mar_whale_gonad_maturity(mar, ids)
 
   m <- function(key, table, col) table[[col]][match(key, table$id)]
@@ -99,7 +103,10 @@ pax_mar_whale <- function(mar, species, year_start = NULL, year_end = NULL) {
     maturity_code = whale_num(m(whales$feltkynthroski_id, felt, "kodi")),
     maturity = maturity,
     gonad_maturity = gonad$maturity[match(whales$whale_id, gonad$whale_id)],
-    fetus = !is.na(whales$modir_id) | grepl("fetus", maturity, ignore.case = TRUE),
+    # Foetuses by their maturity stage ("fetus male", ...), as the old
+    # get_data.R. Not by modir_id: adult pregnant fin whales of 2009-2015
+    # have modir_id 60499
+    fetus = grepl("fetus", maturity, ignore.case = TRUE),
     has_fetus = whale_num(whales$whale_id) %in% mothers,
     age = whale_num(whales$aldur),
     age_sd = whale_num(whales$aldur_stadalfravik),
