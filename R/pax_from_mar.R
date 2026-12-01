@@ -471,18 +471,20 @@ pax_from_mar <- function(
   }
   # Whale tables: called by name, decorate_mar() looks for pax_mar_* in the
   # call stack
-  whale_args <- list(species = species, year_start = landings_year_start, year_end = year_end)
+  ws <- species
+  wy0 <- landings_year_start
+  wy1 <- year_end
   for (t in intersect(pax_whale_tables(), extra_tables)) {
     out <- switch(
       t,
-      whale = pax_mar_whale(mar, whale_args$species, whale_args$year_start, whale_args$year_end),
-      whale_age = pax_mar_whale_age(mar, whale_args$species, whale_args$year_start, whale_args$year_end),
-      whale_ovary = pax_mar_whale_ovary(mar, whale_args$species, whale_args$year_start, whale_args$year_end),
-      whale_blubber = pax_mar_whale_blubber(mar, whale_args$species, whale_args$year_start, whale_args$year_end),
-      whale_morphometrics = pax_mar_whale_morphometrics(mar, whale_args$species, whale_args$year_start, whale_args$year_end),
-      whale_organ_weight = pax_mar_whale_organ_weight(mar, whale_args$species, whale_args$year_start, whale_args$year_end),
-      whale_stomach = pax_mar_whale_stomach(mar, whale_args$species, whale_args$year_start, whale_args$year_end),
-      whale_prey = pax_mar_whale_prey(mar, whale_args$species, whale_args$year_start, whale_args$year_end)
+      whale = pax_mar_whale(mar, ws, wy0, wy1),
+      whale_age = pax_mar_whale_age(mar, ws, wy0, wy1),
+      whale_ovary = pax_mar_whale_ovary(mar, ws, wy0, wy1),
+      whale_blubber = pax_mar_whale_blubber(mar, ws, wy0, wy1),
+      whale_morphometrics = pax_mar_whale_morphometrics(mar, ws, wy0, wy1),
+      whale_organ_weight = pax_mar_whale_organ_weight(mar, ws, wy0, wy1),
+      whale_stomach = pax_mar_whale_stomach(mar, ws, wy0, wy1),
+      whale_prey = pax_mar_whale_prey(mar, ws, wy0, wy1)
     )
     pax_import(pcon, out, name = t)
   }

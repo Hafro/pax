@@ -25,8 +25,12 @@ mar_whale_ids <- function(mar, species, year_start = NULL, year_end = NULL) {
     dplyr::mutate(
       year = as.numeric(to_char(nvl(dags_veidi, dags_krufningar), "YYYY"))
     )
-  if (!is.null(year_start)) out <- dplyr::filter(out, year >= local(year_start))
-  if (!is.null(year_end)) out <- dplyr::filter(out, year <= local(year_end))
+  if (!is.null(year_start)) {
+    out <- dplyr::filter(out, year >= local(year_start))
+  }
+  if (!is.null(year_end)) {
+    out <- dplyr::filter(out, year <= local(year_end))
+  }
   dplyr::select(out, whale_id = id)
 }
 
@@ -76,7 +80,11 @@ pax_mar_whale <- function(mar, species, year_start = NULL, year_end = NULL) {
   sofnun <- code("sofnun", c("id", "heiti"))
   urvinnsla <- code("urvinnsla", c("id", "urvinnsla"))
   # Mothers: the modir_id of the foetuses
-  is_fetus <- grepl("fetus", felt$heiti[match(whales$feltkynthroski_id, felt$id)], ignore.case = TRUE)
+  is_fetus <- grepl(
+    "fetus",
+    felt$heiti[match(whales$feltkynthroski_id, felt$id)],
+    ignore.case = TRUE
+  )
   mothers <- unique(whales$modir_id[is_fetus & !is.na(whales$modir_id)])
   gonad <- pax_mar_whale_gonad_maturity(mar, ids)
 
@@ -149,12 +157,24 @@ pax_mar_whale_gonad_maturity <- function(mar, ids) {
 #'   age at maturity), ``readability`` (ear plugs), ``dl`` (eye lenses: the
 #'   corrected D/L ratio). Without the readers and the comments}
 #' @rdname pax_mar_whaling
-pax_mar_whale_age <- function(mar, species, year_start = NULL, year_end = NULL) {
+pax_mar_whale_age <- function(
+  mar,
+  species,
+  year_start = NULL,
+  year_end = NULL
+) {
   hvalur_id <- skref <- tappi <- aldur <- breytingaskeid <- lesanleiki <- NULL
   linsunumer <- dl_leidrett <- NULL
   ids <- mar_whale_ids(mar, species, year_start, year_end)
   plugs <- mar::tbl_mar(mar, "hvalir.eyrnatappar") |>
-    dplyr::select(whale_id = hvalur_id, skref, tappi, aldur, breytingaskeid, lesanleiki) |>
+    dplyr::select(
+      whale_id = hvalur_id,
+      skref,
+      tappi,
+      aldur,
+      breytingaskeid,
+      lesanleiki
+    ) |>
     mar_whale_collect(ids)
   lenses <- mar::tbl_mar(mar, "hvalir.augnlinsur") |>
     dplyr::select(whale_id = hvalur_id, linsunumer, aldur, dl_leidrett) |>
@@ -191,24 +211,38 @@ pax_mar_whale_age <- function(mar, species, year_start = NULL, year_end = NULL) 
 #'   ``follicles``, ``corpora_albicantia``, ``corpora_atretica``,
 #'   ``corpus_luteum``, ``other_bodies``}
 #' @rdname pax_mar_whaling
-pax_mar_whale_ovary <- function(mar, species, year_start = NULL, year_end = NULL) {
+pax_mar_whale_ovary <- function(
+  mar,
+  species,
+  year_start = NULL,
+  year_end = NULL
+) {
   id <- heiti <- hvalur_id <- haegri_vinstri <- throski_id <- vigt <- NULL
   follicle_fjoldi <- corpora_albicantia <- corpora_atretica <- NULL
   corpus_luteum <- other_bodies <- NULL
   ids <- mar_whale_ids(mar, species, year_start, year_end)
   out <- mar::tbl_mar(mar, "hvalir.eggjastokkar") |>
     dplyr::left_join(
-      mar::tbl_mar(mar, "hvalir.feltkynthroski") |> dplyr::select(throski_id = id, maturity = heiti),
+      mar::tbl_mar(mar, "hvalir.feltkynthroski") |>
+        dplyr::select(throski_id = id, maturity = heiti),
       by = "throski_id"
     ) |>
     dplyr::select(
-      whale_id = hvalur_id, side = haegri_vinstri, maturity, weight = vigt,
-      follicles = follicle_fjoldi, corpora_albicantia, corpora_atretica,
-      corpus_luteum, other_bodies
+      whale_id = hvalur_id,
+      side = haegri_vinstri,
+      maturity,
+      weight = vigt,
+      follicles = follicle_fjoldi,
+      corpora_albicantia,
+      corpora_atretica,
+      corpus_luteum,
+      other_bodies
     ) |>
     mar_whale_collect(ids)
   colnames(out) <- tolower(colnames(out))
-  for (v in setdiff(colnames(out), c("side", "maturity"))) out[[v]] <- whale_num(out[[v]])
+  for (v in setdiff(colnames(out), c("side", "maturity"))) {
+    out[[v]] <- whale_num(out[[v]])
+  }
   decorate_mar(tibble::as_tibble(out))
 }
 
@@ -218,19 +252,30 @@ pax_mar_whale_ovary <- function(mar, species, year_start = NULL, year_end = NULL
 #'   total blubber thickness dorsally at site 4, ``thykkt_jugurs``), ``value``
 #'   (cm for girths, mm for blubber)}
 #' @rdname pax_mar_whaling
-pax_mar_whale_blubber <- function(mar, species, year_start = NULL, year_end = NULL) {
+pax_mar_whale_blubber <- function(
+  mar,
+  species,
+  year_start = NULL,
+  year_end = NULL
+) {
   hvalur_id <- NULL
   ids <- mar_whale_ids(mar, species, year_start, year_end)
   wide <- mar::tbl_mar(mar, "hvalir.orkubuskapur") |>
     dplyr::rename(whale_id = hvalur_id) |>
     mar_whale_collect(ids)
   colnames(wide) <- tolower(colnames(wide))
-  wide <- wide[, setdiff(colnames(wide), c("id", "sng", "snt", "sbg", "sbt")), drop = FALSE]
+  wide <- wide[,
+    setdiff(colnames(wide), c("id", "sng", "snt", "sbg", "sbt")),
+    drop = FALSE
+  ]
   vars <- setdiff(colnames(wide), "whale_id")
   out <- data.frame(
     whale_id = rep(whale_num(wide$whale_id), times = length(vars)),
     variable = rep(vars, each = nrow(wide)),
-    value = unlist(lapply(vars, function(v) whale_num(wide[[v]])), use.names = FALSE)
+    value = unlist(
+      lapply(vars, function(v) whale_num(wide[[v]])),
+      use.names = FALSE
+    )
   )
   out <- out[!is.na(out$value), ]
   decorate_mar(tibble::as_tibble(out))
@@ -240,7 +285,12 @@ pax_mar_whale_blubber <- function(mar, species, year_start = NULL, year_end = NU
 #'   ``whale_id``, ``code`` and ``measurement`` (``hvalir.morphology``, e.g.
 #'   code 10 standard length), ``value``, ``unit``}
 #' @rdname pax_mar_whaling
-pax_mar_whale_morphometrics <- function(mar, species, year_start = NULL, year_end = NULL) {
+pax_mar_whale_morphometrics <- function(
+  mar,
+  species,
+  year_start = NULL,
+  year_end = NULL
+) {
   hvalur_id <- morphology_id <- gildi <- maelieining_id <- id <- heiti <- kodi <- NULL
   ids <- mar_whale_ids(mar, species, year_start, year_end)
   out <- mar::tbl_mar(mar, "hvalir.morphometria") |>
@@ -254,7 +304,13 @@ pax_mar_whale_morphometrics <- function(mar, species, year_start = NULL, year_en
         dplyr::select(maelieining_id = id, unit = heiti),
       by = "maelieining_id"
     ) |>
-    dplyr::select(whale_id = hvalur_id, code, measurement, value = gildi, unit) |>
+    dplyr::select(
+      whale_id = hvalur_id,
+      code,
+      measurement,
+      value = gildi,
+      unit
+    ) |>
     mar_whale_collect(ids)
   colnames(out) <- tolower(colnames(out))
   out$whale_id <- whale_num(out$whale_id)
@@ -267,12 +323,18 @@ pax_mar_whale_morphometrics <- function(mar, species, year_start = NULL, year_en
 #'   values of ``hvalir.liffaera_thyngdir``: ``whale_id``, ``organ``
 #'   (``hvalir.liffaeri``), ``value``, ``unit``}
 #' @rdname pax_mar_whaling
-pax_mar_whale_organ_weight <- function(mar, species, year_start = NULL, year_end = NULL) {
+pax_mar_whale_organ_weight <- function(
+  mar,
+  species,
+  year_start = NULL,
+  year_end = NULL
+) {
   hvalur_id <- liffaeri_id <- thyngd <- maelieining_id <- id <- heiti <- NULL
   ids <- mar_whale_ids(mar, species, year_start, year_end)
   out <- mar::tbl_mar(mar, "hvalir.liffaera_thyngdir") |>
     dplyr::left_join(
-      mar::tbl_mar(mar, "hvalir.liffaeri") |> dplyr::select(liffaeri_id = id, organ = heiti),
+      mar::tbl_mar(mar, "hvalir.liffaeri") |>
+        dplyr::select(liffaeri_id = id, organ = heiti),
       by = "liffaeri_id"
     ) |>
     dplyr::left_join(
@@ -296,10 +358,16 @@ pax_mar_whale_organ_weight <- function(mar, species, year_start = NULL, year_end
 #'   divided by the subsample fraction), ``main_prey`` (MFRI species number,
 #'   ``NA`` for prey groups without one) and ``main_prey_name``}
 #' @rdname pax_mar_whaling
-pax_mar_whale_stomach <- function(mar, species, year_start = NULL, year_end = NULL) {
+pax_mar_whale_stomach <- function(
+  mar,
+  species,
+  year_start = NULL,
+  year_end = NULL
+) {
   ids <- mar_whale_ids(mar, species, year_start, year_end)
   raw <- mar_whale_collect(
-    mar::tbl_mar(mar, "hvalir.magasyni") |> dplyr::rename(whale_id = "hvalur_id"),
+    mar::tbl_mar(mar, "hvalir.magasyni") |>
+      dplyr::rename(whale_id = "hvalur_id"),
     ids
   )
   colnames(raw) <- tolower(colnames(raw))
@@ -337,7 +405,12 @@ pax_mar_whale_stomach <- function(mar, species, year_start = NULL, year_end = NU
 #'   ``number_sample`` (divided by the subsample fraction, as
 #'   ``mar::hvalir_magagreining()``)}
 #' @rdname pax_mar_whaling
-pax_mar_whale_prey <- function(mar, species, year_start = NULL, year_end = NULL) {
+pax_mar_whale_prey <- function(
+  mar,
+  species,
+  year_start = NULL,
+  year_end = NULL
+) {
   ids <- mar_whale_ids(mar, species, year_start, year_end)
   stomachs <- mar::tbl_mar(mar, "hvalir.magasyni") |>
     dplyr::select(stomach_id = "id", whale_id = "hvalur_id")
@@ -400,7 +473,11 @@ whale_prey_species <- function(mar) {
     as.data.frame()
   # incomparables: a missing name must not match a species without one
   species <- sp$tegund_nr[match(latin, sp$visinda_heiti, incomparables = NA)]
-  by_name <- sp$tegund_nr[match(tolower(ft$heiti), tolower(sp$heiti), incomparables = NA)]
+  by_name <- sp$tegund_nr[match(
+    tolower(ft$heiti),
+    tolower(sp$heiti),
+    incomparables = NA
+  )]
   data.frame(
     id = ft$tegund,
     species = whale_num(ifelse(is.na(species), by_name, species)),
@@ -415,7 +492,11 @@ foreign_nass <- function(path) {
   do.call(
     rbind,
     lapply(path, function(p) {
-      out <- utils::read.csv(p, stringsAsFactors = FALSE, na.strings = c("", "NA"))
+      out <- utils::read.csv(
+        p,
+        stringsAsFactors = FALSE,
+        na.strings = c("", "NA")
+      )
       out <- out[, colnames(out) != "X", drop = FALSE]
       # DuckDB column names are case-insensitive: of names differing only by
       # case (effort_new.csv has LegID, all NA, and LegId), the earlier ones

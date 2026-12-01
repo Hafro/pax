@@ -90,7 +90,13 @@ pax_mar_foreign <- function(mar, table, schema = "ops$will") {
 #'   [pax_foreign_file()] reads}
 #' @rdname pax_foreign
 pax_foreign_file_types <- function() {
-  c("greenland_logbooks", "greenland_catch", "faroese_logbooks", "nass_sightings", "nass_effort")
+  c(
+    "greenland_logbooks",
+    "greenland_catch",
+    "faroese_logbooks",
+    "nass_sightings",
+    "nass_effort"
+  )
 }
 
 #' @param path Path(s) of the file(s)
